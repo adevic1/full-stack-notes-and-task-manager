@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — Notes &amp; Priority Tasks</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay -->
+  <div id="authOverlay" class="auth-overlay" hidden>
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">F</div>
+        <div>
+          <h2 id="authHeading">Welcome to Folio</h2>
+          <p>Sign in to sync your notes, priority tasks, and analytics.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-mode="login" role="tab" aria-selected="true">
+          Sign In
+        </button>
+        <button type="button" class="auth-tab" data-auth-mode="register" role="tab" aria-selected="false">
+          Create Account
+        </button>
+      </div>
+
+      <div id="authError" class="auth-error" hidden></div>
+
+      <form id="authForm" class="auth-form">
+        <div id="authNameField" class="form-field" hidden>
+          <label for="authNameInput">Full Name</label>
+          <input type="text" id="authNameInput" placeholder="Jane Doe" autocomplete="name" />
+        </div>
+
+        <div class="form-field">
+          <label for="authEmailInput">Email</label>
+          <input type="email" id="authEmailInput" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-field">
+          <label for="authPasswordInput">Password</label>
+          <input
+            type="password"
+            id="authPasswordInput"
+            placeholder="At least 6 characters"
+            autocomplete="current-password"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="primary-btn auth-submit">Sign In</button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <a href="/api/auth/google/login" id="googleLoginBtn" class="google-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">F</div>
+        <div class="brand-text">
+          <h1>Folio</h1>
+          <span>Notes &amp; Priority Tasks</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="globalSearch"
+            placeholder="Search notes and tasks..."
+            aria-label="Search notes and tasks"
+          />
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="view-switcher" role="group" aria-label="Layout view">
+          <button type="button" class="view-btn active" data-view="split" title="Split view">Split</button>
+          <button type="button" class="view-btn" data-view="notes" title="Notes only">Notes</button>
+          <button type="button" class="view-btn" data-view="tasks" title="Tasks only">Tasks</button>
+          <button type="button" class="view-btn" data-view="analytics" title="Task analytics">Analytics</button>
+        </div>
+
+        <button type="button" id="themeToggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div id="userBar" class="user-bar" hidden>
+          <span id="userNameLabel" class="user-name-pill"></span>
+          <button type="button" id="logoutBtn" class="ghost-btn" title="Sign out">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace" data-layout="split">
+      <!-- NOTES PANE -->
+      <section class="pane notes-pane" aria-label="Notepad">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Notepad</h2>
+            <span class="count-pill" id="notesCount">0</span>
+          </div>
+          <button type="button" id="newNoteBtn" class="primary-btn">
+            <span aria-hidden="true">+</span> New Note
+          </button>
+        </div>
+
+        <div class="notes-layout">
+          <aside class="notes-sidebar" aria-label="Notes list">
+            <div id="notesList" class="notes-list"></div>
+          </aside>
+
+          <div class="note-editor" id="noteEditorContainer">
+            <div class="editor-toolbar" id="editorToolbar">
+              <div class="editor-meta">
+                <span id="noteTimestamp">Just now</span>
+                <span class="dot">•</span>
+                <span id="noteWordCount">0 words</span>
+              </div>
+              <div class="editor-actions">
+                <button type="button" id="pinNoteBtn" class="ghost-btn" title="Pin note">Pin</button>
+                <button type="button" id="deleteNoteBtn" class="ghost-btn danger" title="Delete note">Delete</button>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              id="noteTitleInput"
+              class="note-title-input"
+              placeholder="Note title..."
+              aria-label="Note title"
+            />
+            <textarea
+              id="noteBodyInput"
+              class="note-body-input"
+              placeholder="Start writing your thoughts, meeting notes, or ideas..."
+              aria-label="Note content"
+            ></textarea>
+
+            <div class="empty-editor-state" id="emptyEditorState" hidden>
+              <p>No note selected.</p>
+              <button type="button" id="emptyNewNoteBtn" class="primary-btn">Create a Note</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS PANE -->
+      <section class="pane tasks-pane" aria-label="Tasks">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Tasks</h2>
+            <span class="count-pill" id="tasksCount">0</span>
+          </div>
+          <button type="button" id="clearCompletedBtn" class="ghost-btn" title="Remove all completed tasks">
+            Clear completed
+          </button>
+        </div>
+
+        <!-- Add Task Form -->
+        <form id="taskForm" class="task-form">
+          <div class="task-input-row">
+            <input
+              type="text"
+              id="taskTitleInput"
+              placeholder="Add a new task..."
+              aria-label="Task description"
+              required
+            />
+            <select id="taskImportanceSelect" aria-label="Task importance level">
+              <option value="high">High Priority</option>
+              <option value="medium" selected>Medium Priority</option>
+              <option value="low">Low Priority</option>
+            </select>
+            <button type="submit" class="primary-btn">Add</button>
+          </div>
+        </form>
+
+        <!-- Importance Filter & Sort Bar -->
+        <div class="tasks-controls">
+          <div class="filter-pills" role="group" aria-label="Filter tasks by importance">
+            <button type="button" class="filter-pill active" data-filter="all">
+              All <span class="pill-count" id="countAll">0</span>
+            </button>
+            <button type="button" class="filter-pill high" data-filter="high">
+              High <span class="pill-count" id="countHigh">0</span>
+            </button>
+            <button type="button" class="filter-pill medium" data-filter="medium">
+              Medium <span class="pill-count" id="countMedium">0</span>
+            </button>
+            <button type="button" class="filter-pill low" data-filter="low">
+              Low <span class="pill-count" id="countLow">0</span>
+            </button>
+          </div>
+
+          <div class="sort-status-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="hideCompletedToggle" />
+              <span>Hide completed</span>
+            </label>
+            <select id="taskSortSelect" class="compact-select" aria-label="Sort tasks">
+              <option value="importance">Sort: Importance</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tasks List -->
+        <div id="tasksList" class="tasks-list" role="list"></div>
+      </section>
+
+      <!-- ANALYTICS PANE -->
+      <section class="pane analytics-pane" aria-label="Task Analytics">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Task Analytics</h2>
+            <span class="count-pill" id="analyticsTotalBadge">0 total</span>
+          </div>
+          <div class="period-switcher" role="group" aria-label="Analytics time period">
+            <button type="button" class="period-btn active" data-period="day">Day</button>
+            <button type="button" class="period-btn" data-period="week">Week</button>
+            <button type="button" class="period-btn" data-period="month">Month</button>
+            <button type="button" class="period-btn" data-period="year">Year</button>
+          </div>
+        </div>
+
+        <div class="analytics-content">
+          <!-- Completed Per Period Summary -->
+          <div class="analytics-grid">
+            <div class="stat-card">
+              <span class="stat-label">Completed Today</span>
+              <strong class="stat-value" id="statDay">0</strong>
+              <span class="stat-sub">Current day</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Completed This Week</span>
+              <strong class="stat-value" id="statWeek">0</strong>
+              <span class="stat-sub">Last 7 days / this week</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Completed This Month</span>
+              <strong class="stat-value" id="statMonth">0</strong>
+              <span class="stat-sub">Current calendar month</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Completed This Year</span>
+              <strong class="stat-value" id="statYear">0</strong>
+              <span class="stat-sub">Current calendar year</span>
+            </div>
+          </div>
+
+          <!-- Completion Rate vs Incomplete Rate -->
+          <div class="analytics-row">
+            <div class="analytics-card completion-card">
+              <div class="card-header">
+                <h3>Completion Breakdown</h3>
+                <span class="card-subtitle" id="completionSummaryText">0 of 0 tasks completed</span>
+              </div>
+
+              <div class="rate-pair">
+                <div class="rate-box success">
+                  <span class="rate-label">Completed Successfully</span>
+                  <strong class="rate-percent" id="completedPct">0%</strong>
+                  <span class="rate-count" id="completedCountLabel">0 tasks</span>
+                </div>
+                <div class="rate-box pending">
+                  <span class="rate-label">Not Completed</span>
+                  <strong class="rate-percent" id="incompletePct">0%</strong>
+                  <span class="rate-count" id="incompleteCountLabel">0 tasks</span>
+                </div>
+              </div>
+
+              <div class="progress-track" aria-label="Task completion percentage">
+                <div class="progress-fill" id="completionProgressBar" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- By Importance Level -->
+            <div class="analytics-card importance-card">
+              <div class="card-header">
+                <h3>By Importance Level</h3>
+                <span class="card-subtitle">Completion rate per priority</span>
+              </div>
+              <div class="importance-breakdown" id="importanceBreakdown"></div>
+            </div>
+          </div>
+
+          <!-- Timeline Chart -->
+          <div class="analytics-card chart-card">
+            <div class="card-header">
+              <h3 id="chartTitle">Tasks Completed Per Day</h3>
+              <span class="card-subtitle" id="chartSubtitle">Last 7 days</span>
+            </div>
+            <div class="bar-chart" id="analyticsBarChart" role="img" aria-label="Completed tasks bar chart"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
